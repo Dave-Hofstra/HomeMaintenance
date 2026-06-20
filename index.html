@@ -1,0 +1,3072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#13263d">
+<title>Home Maintenance</title>
+<!-- Favicon -->
+<link rel="icon" href="/HomeMaintenance/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/HomeMaintenance/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/HomeMaintenance/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/HomeMaintenance/favicon-48x48.png">
+<!-- Apple Touch Icon (for iOS "Add to Home Screen") -->
+<link rel="apple-touch-icon" sizes="120x120" href="/HomeMaintenance/apple-touch-icon-120x120.png">
+<link rel="apple-touch-icon" sizes="152x152" href="/HomeMaintenance/apple-touch-icon-152x152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="/HomeMaintenance/apple-touch-icon-167x167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/HomeMaintenance/apple-touch-icon-180x180.png">
+<!-- iOS splash / title -->
+<meta name="apple-mobile-web-app-title" content="Home Maintenance">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!-- Web App Manifest -->
+<link rel="manifest" href="/HomeMaintenance/site.webmanifest">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg-dark: #13263d;
+    --green-dark: #1a4a3e;
+    --green-mid: #1f6f5b;
+    --green-light: #2d9c7e;
+    --green-bg: #e8f5e9;
+    --yellow-bg: #fff9c4;
+    --yellow-border: #f9a825;
+    --red-bg: #ffcdd2;
+    --red-border: #e53935;
+    --white: #ffffff;
+    --text: #212121;
+    --text-secondary: #616161;
+    --gray-light: #f5f5f5;
+    --gray-border: #e0e0e0;
+    --shadow: 0 2px 8px rgba(0,0,0,0.12);
+    --radius: 12px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--gray-light);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+
+  /* Header */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg-dark);
+    color: white;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .header .home-link {
+    color: white;
+    text-decoration: none;
+    font-size: 22px;
+    line-height: 1;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding: 2px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .header .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .header .status-dot.online { background: #4caf50; }
+  .header .status-dot.offline { background: #ff9800; }
+  .header .status-dot.syncing { background: #2196f3; animation: pulse 0.8s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* Header icon buttons */
+  .header .icon-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.7);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .header .icon-btn:hover { color: white; }
+  .header .icon-btn:active { color: var(--green-light); }
+  .header .icon-btn .reorder-badge {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    background: var(--red-border);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+
+  /* Sort Bar */
+  .sort-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-border);
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .sort-bar .sort-toggle {
+    display: flex;
+    gap: 4px;
+    background: var(--gray-light);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .sort-bar .sort-toggle button {
+    border: none;
+    background: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sort-bar .sort-toggle button.active {
+    background: var(--green-mid);
+    color: white;
+  }
+  .sort-bar .sort-count {
+    font-weight: 500;
+  }
+  .history-icon-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 2px 4px;
+    line-height: 1;
+    color: var(--text-secondary);
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.15s;
+  }
+  .history-icon-btn:hover { color: var(--green-mid); }
+  .history-icon-btn:active { color: var(--green-dark); }
+
+  /* Search Bar */
+  .search-bar {
+    padding: 10px 12px;
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-border);
+  }
+  .search-bar input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--gray-border);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--gray-light);
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-bar input:focus {
+    border-color: var(--green-mid);
+    background: var(--white);
+  }
+  .search-bar input::placeholder {
+    color: var(--text-secondary);
+  }
+
+  /* No results */
+  .no-results {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+
+  /* Dashboard */
+  .dashboard { padding: 12px 12px calc(100px + var(--safe-bottom)); }
+
+  /* Category header */
+  .category-header {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--green-dark);
+    padding: 16px 4px 6px;
+    margin-top: 4px;
+  }
+  .category-header:first-child { padding-top: 4px; }
+
+  .action-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.15s;
+    border-left: 4px solid var(--green-light);
+  }
+  .action-card:active { transform: scale(0.98); }
+  .action-card.status-yellow { border-left-color: var(--yellow-border); }
+  .action-card.status-red { border-left-color: var(--red-border); }
+
+  .action-card .card-inner {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .action-card .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .action-card .card-category {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .action-card .card-product {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+  .action-card .card-product .product-item {
+    display: block;
+  }
+  .action-card .card-product .needs-reorder {
+    color: var(--yellow-border);
+  }
+  .action-card .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .action-card .card-meta .label { font-weight: 500; }
+  .action-card .card-meta .value {
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .action-card.status-yellow .card-meta .value { color: var(--yellow-border); }
+  .action-card.status-red .card-meta .value { color: var(--red-border); }
+
+  /* Detail Panel */
+  .detail-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0,0,0,0.4);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s, visibility 0.25s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .detail-overlay.open { opacity: 1; visibility: visible; }
+
+  .detail-panel {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 101;
+    background: var(--white);
+    border-radius: 20px 20px 0 0;
+    max-height: 92vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: var(--safe-bottom);
+  }
+  .detail-panel.open { transform: translateY(0); }
+
+  .detail-panel .handle {
+    width: 40px;
+    height: 4px;
+    background: #ccc;
+    border-radius: 2px;
+    margin: 10px auto 4px;
+  }
+  .detail-panel .detail-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    padding: 8px 16px 12px;
+    border-bottom: 1px solid var(--gray-border);
+  }
+  .detail-panel .detail-header .back-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: var(--green-dark);
+    padding: 4px 8px 4px 0;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .detail-panel .detail-header h2 {
+    font-size: 17px;
+    font-weight: 600;
+    flex: 1;
+  }
+  .detail-panel .detail-body { padding: 16px; }
+  .detail-panel .detail-row {
+    display: flex;
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  .detail-panel .detail-row .dt { color: var(--text-secondary); width: 100px; flex-shrink: 0; }
+  .detail-panel .detail-row .dd { flex: 1; }
+  .detail-panel .detail-row .dd .product-name { font-weight: 500; }
+  .detail-panel .detail-row .dd .product-list-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 2px 0;
+  }
+  .detail-panel .detail-row .dd .product-list-item .reorder-icon {
+    flex-shrink: 0;
+    color: var(--yellow-border);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .detail-panel .detail-category {
+    margin-bottom: 16px;
+    font-size: 12px;
+    font-weight: 500;
+    color: white;
+    background: var(--green-mid);
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* History Timeline */
+  .history-section { margin-top: 16px; }
+  .history-section h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .history-list { list-style: none; }
+  .history-list li {
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--gray-light);
+    font-size: 14px;
+  }
+  .history-list li:last-child { border-bottom: none; }
+  .history-list li .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green-light);
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+  .history-list li .date-label {
+    font-weight: 500;
+  }
+  .history-empty {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-style: italic;
+    padding: 8px 0;
+  }
+
+  /* Action buttons in panel */
+  .panel-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .panel-actions button {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.2s, opacity 0.2s;
+  }
+  .btn-done {
+    background: var(--green-mid);
+    color: white;
+  }
+  .btn-done:active { background: var(--green-light); }
+  .btn-done:disabled {
+    background: var(--gray-border);
+    color: var(--text-secondary);
+    cursor: default;
+  }
+  .btn-edit {
+    background: var(--gray-light);
+    color: var(--text);
+    border: 1px solid var(--gray-border) !important;
+  }
+  .btn-edit:active { background: var(--gray-border); }
+
+  /* Bottom action bar */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    background: var(--white);
+    border-top: 1px solid var(--gray-border);
+    padding: 10px 16px calc(10px + var(--safe-bottom));
+    display: flex;
+    gap: 10px;
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.08);
+  }
+  .bottom-bar .btn-add {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--green-dark);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.2s;
+  }
+  .bottom-bar .btn-add:active { background: var(--green-mid); }
+
+  /* Date picker modal (for Mark as Done) */
+  .date-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    background: rgba(0,0,0,0.4);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0.2s;
+  }
+  .date-overlay.open { opacity: 1; visibility: visible; }
+
+  .date-panel {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 141;
+    background: var(--white);
+    border-radius: 20px 20px 0 0;
+    padding: 20px 20px calc(20px + var(--safe-bottom));
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .date-panel.open { transform: translateY(0); }
+  .date-panel .handle {
+    width: 40px;
+    height: 4px;
+    background: #ccc;
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .date-panel h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+  .date-panel input[type="date"] {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--gray-border);
+    border-radius: 10px;
+    font-size: 17px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--gray-light);
+    -webkit-appearance: none;
+    appearance: none;
+    margin-bottom: 16px;
+  }
+  .date-panel .date-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .date-panel .date-actions button {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.2s;
+  }
+  .date-panel .date-actions .btn-confirm {
+    background: var(--green-mid);
+    color: white;
+  }
+  .date-panel .date-actions .btn-confirm:active { background: var(--green-light); }
+  .date-panel .date-actions .btn-cancel-date {
+    background: var(--gray-light);
+    color: var(--text-secondary);
+  }
+  .date-panel .date-actions .btn-cancel-date:active { background: var(--gray-border); }
+
+  /* Form Modal */
+  .form-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    background: rgba(0,0,0,0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s, visibility 0.25s;
+  }
+  .form-overlay.open { opacity: 1; visibility: visible; }
+
+  .form-modal {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 151;
+    background: var(--white);
+    border-radius: 20px 20px 0 0;
+    max-height: 92vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: var(--safe-bottom);
+  }
+  .form-modal.open { transform: translateY(0); }
+  .form-modal .handle {
+    width: 40px;
+    height: 4px;
+    background: #ccc;
+    border-radius: 2px;
+    margin: 10px auto 4px;
+  }
+  .form-modal .form-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--white);
+    padding: 8px 16px 12px;
+    border-bottom: 1px solid var(--gray-border);
+    display: flex;
+    align-items: center;
+  }
+  .form-modal .form-header h2 {
+    font-size: 17px;
+    font-weight: 600;
+    flex: 1;
+  }
+  .form-modal .form-header .close-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+  }
+  .form-modal .form-body { padding: 16px; }
+  .form-group {
+    margin-bottom: 14px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--gray-border);
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--white);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+  .form-group select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23616161' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 30px;
+  }
+  .form-group .freq-hint {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-style: italic;
+    margin-top: 2px;
+  }
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .form-actions button {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.2s;
+  }
+  .form-actions .btn-save {
+    background: var(--green-mid);
+    color: white;
+  }
+  .form-actions .btn-save:active { background: var(--green-light); }
+  .form-actions .btn-cancel {
+    background: var(--gray-light);
+    color: var(--text-secondary);
+  }
+  .form-actions .btn-cancel:active { background: var(--gray-border); }
+
+  /* Products Editor in Form */
+  .products-section {
+    margin-top: 0;
+  }
+  .products-section .product-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+    align-items: center;
+  }
+  .products-section .product-row .product-input {
+    flex: 1;
+  }
+  .products-section .product-row .product-remove-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: var(--red-border);
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .product-reorder-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 1px solid var(--gray-border);
+    border-radius: 8px;
+    background: var(--white);
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text-secondary);
+    cursor: pointer;
+    flex-shrink: 0;
+    line-height: 1;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    -webkit-user-select: none;
+  }
+  .product-reorder-btn:hover {
+    border-color: var(--green-mid);
+  }
+  .product-reorder-btn:active {
+    background: var(--gray-light);
+  }
+  .product-reorder-btn.reorder-on {
+    background: var(--yellow-bg);
+    border-color: var(--yellow-border);
+    color: var(--bg-dark);
+    font-weight: 600;
+  }
+  .btn-add-product {
+    background: none;
+    border: 1px dashed var(--gray-border);
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 13px;
+    color: var(--green-mid);
+    cursor: pointer;
+    width: 100%;
+    margin-top: 2px;
+  }
+  .btn-add-product:active { background: var(--gray-light); }
+
+  /* Loading state */
+  .loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: var(--text-secondary);
+  }
+  .loading-state .spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--gray-border);
+    border-top-color: var(--green-mid);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: calc(80px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--green-dark);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 200;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    white-space: nowrap;
+    box-shadow: var(--shadow);
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Reorder Modal */
+  .reorder-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 160;
+    background: rgba(0,0,0,0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s, visibility 0.25s;
+  }
+  .reorder-overlay.open { opacity: 1; visibility: visible; }
+
+  .reorder-modal {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 161;
+    background: var(--white);
+    border-radius: 20px 20px 0 0;
+    max-height: 92vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: var(--safe-bottom);
+  }
+  .reorder-modal.open { transform: translateY(0); }
+  .reorder-modal .handle {
+    width: 40px;
+    height: 4px;
+    background: #ccc;
+    border-radius: 2px;
+    margin: 10px auto 4px;
+  }
+  .reorder-modal .reorder-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    padding: 8px 16px 12px;
+    border-bottom: 1px solid var(--gray-border);
+  }
+  .reorder-modal .reorder-header h2 {
+    font-size: 17px;
+    font-weight: 600;
+    flex: 1;
+  }
+  .reorder-modal .reorder-header .close-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+  }
+  .reorder-modal .reorder-body { padding: 16px; }
+  .reorder-modal .reorder-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+  .reorder-modal .reorder-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--gray-light);
+  }
+  .reorder-modal .reorder-item:last-child { border-bottom: none; }
+  .reorder-modal .reorder-item .reorder-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .reorder-modal .reorder-item .reorder-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .reorder-modal .reorder-item .reorder-meta {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+  .reorder-modal .reorder-item .reorder-toggle {
+    flex-shrink: 0;
+    min-width: 70px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 18px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 36px;
+    transition: background 0.2s, color 0.2s;
+    -webkit-tap-highlight-color: transparent;
+    white-space: nowrap;
+  }
+  .reorder-modal .reorder-item .reorder-toggle.need {
+    background: var(--green-mid);
+    color: white;
+  }
+  .reorder-modal .reorder-item .reorder-toggle.done {
+    background: var(--gray-border);
+    color: var(--text-secondary);
+  }
+  .reorder-modal .reorder-item.done-item .reorder-name {
+    text-decoration: line-through;
+    color: var(--text-secondary);
+  }
+  .reorder-modal .reorder-item.done-item .reorder-meta {
+    opacity: 0.5;
+  }
+  .reorder-clear-bar {
+    position: sticky;
+    bottom: 0;
+    background: var(--white);
+    padding: 10px 0 4px;
+    border-top: 1px solid var(--gray-border);
+    margin-top: 8px;
+  }
+  .reorder-clear-bar button {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--red-border);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--red-border);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.2s, color 0.2s;
+  }
+  .reorder-clear-bar button:active {
+    background: var(--red-bg);
+  }
+
+    .reorder-clear-bar button:active {
+    background: var(--red-bg);
+  }
+
+  /* Manual Add Section */
+  .reorder-manual-add {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--gray-border);
+  }
+  .reorder-manual-add input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid var(--gray-border);
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--white);
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+  }
+  .reorder-manual-add input:focus {
+    border-color: var(--green-mid);
+  }
+  .reorder-manual-add button {
+    flex-shrink: 0;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    background: var(--green-mid);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .reorder-manual-add button:active {
+    background: var(--green-dark);
+  }
+  .reorder-manual-item .reorder-meta {
+    font-style: italic;
+    color: var(--text-secondary);
+  }
+
+
+/* History Modal */
+  .history-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 165;
+    background: rgba(0,0,0,0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s, visibility 0.25s;
+  }
+  .history-overlay.open { opacity: 1; visibility: visible; }
+
+  .history-modal {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 166;
+    background: var(--white);
+    border-radius: 20px 20px 0 0;
+    max-height: 92vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: var(--safe-bottom);
+  }
+  .history-modal.open { transform: translateY(0); }
+  .history-modal .handle {
+    width: 40px;
+    height: 4px;
+    background: #ccc;
+    border-radius: 2px;
+    margin: 10px auto 4px;
+  }
+  .history-modal .history-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    padding: 8px 16px 12px;
+    border-bottom: 1px solid var(--gray-border);
+  }
+  .history-modal .history-header h2 {
+    font-size: 17px;
+    font-weight: 600;
+    flex: 1;
+  }
+  .history-modal .history-header .close-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+  }
+  .history-modal .history-body { padding: 16px; }
+  .history-modal .history-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+  .history-modal .history-day-group {
+    margin-bottom: 20px;
+  }
+  .history-modal .history-day-group:last-child { margin-bottom: 0; }
+  .history-modal .history-day-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--bg-dark);
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--green-light);
+  }
+  .history-modal .history-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--gray-light);
+  }
+  .history-modal .history-entry:last-child { border-bottom: none; }
+  .history-modal .history-entry .h-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green-light);
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+  .history-modal .history-entry .h-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .history-modal .history-entry .h-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .history-modal .history-entry .h-meta {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 1px;
+  }
+
+  /* Form section cards */
+  .form-section {
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .form-section-header {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .section-main { background: #e8f5e9; }
+  .section-main .form-section-header { color: #2e7d32; }
+  .section-frequency { background: #e3f2fd; }
+  .section-frequency .form-section-header { color: #1565c0; }
+  .section-manual { background: #fff9c4; }
+  .section-manual .form-section-header { color: #f57f17; }
+  .section-history { background: #f5f5f5; }
+  .section-history .form-section-header { color: #616161; }
+
+  @media (display-mode: standalone) {
+    .header { padding-top: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a class="home-link" href="/LandingPage/" aria-label="Home">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+    </svg>
+  </a>
+      <h1><img src="/HomeMaintenance/thumb.png" alt="" style="height:24px;width:auto;vertical-align:middle;margin-right:6px;border-radius:4px;"> Home Maintenance</h1>
+  <button class="icon-btn" id="reorderBtn" title="Products to reorder" onclick="openReorderScreen()">
+    🛒
+    <span class="reorder-badge" id="reorderBadge" style="display:none">0</span>
+  </button>
+  <span class="status-dot offline" id="statusDot"></span>
+  <span id="pushBell" title="Push notifications" style="font-size:18px;cursor:pointer;flex-shrink:0;line-height:1;display:none" onclick="togglePushSubscribe()">🔕</span>
+</div>
+
+<div class="sort-bar">
+  <div style="display:flex;align-items:center;gap:8px">
+    <span class="sort-count" id="sortCount"></span>
+    <button class="history-icon-btn" id="historyBtn" title="View maintenance history">📋</button>
+  </div>
+  <div class="sort-toggle">
+    <button id="sortOriginal">By Category</button>
+    <button id="sortDueDate" class="active">By Due Date</button>
+  </div>
+</div>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="🔍 Search items..." autocomplete="off">
+</div>
+
+<div class="dashboard" id="dashboard"></div>
+
+<div class="bottom-bar">
+  <button class="btn-add" id="btnAddItem">+ Add New Item</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Date picker panel (for Mark as Done) -->
+<div class="date-overlay" id="dateOverlay"></div>
+<div class="date-panel" id="datePanel">
+  <div class="handle"></div>
+  <h3 id="datePanelTitle">Mark as Done</h3>
+  <input type="date" id="dateInput">
+  <div class="date-actions">
+    <button class="btn-cancel-date" id="dateCancel">Cancel</button>
+    <button class="btn-confirm" id="dateConfirm">✓ Confirm</button>
+  </div>
+</div>
+
+<!-- Detail Panel -->
+<div class="detail-overlay" id="overlay"></div>
+<div class="detail-panel" id="panel">
+  <div class="handle"></div>
+  <div class="detail-header">
+    <button class="back-btn" id="panelBack">←</button>
+    <h2 id="panelTitle">Details</h2>
+  </div>
+  <div class="detail-body" id="panelBody"></div>
+</div>
+
+<!-- Form Modal -->
+<div class="form-overlay" id="formOverlay"></div>
+<div class="form-modal" id="formModal">
+  <div class="handle"></div>
+  <div class="form-header">
+    <h2 id="formTitle">Add Item</h2>
+    <button class="close-btn" id="formClose">✕</button>
+  </div>
+  <div class="form-body" id="formBody">
+    <div class="form-section section-main">
+      <div class="form-section-header">📋 Main</div>
+      <div class="form-group">
+        <label for="fCategory">Category</label>
+        <select id="fCategory"></select>
+        <div id="fNewCategoryInput" style="display:none;margin-top:6px;">
+          <input type="text" id="fNewCategoryName" placeholder="Enter new category name..." style="width:100%;padding:10px 12px;border:1px solid var(--green-mid);border-radius:8px;font-size:15px;font-family:inherit;color:var(--text);background:var(--white);-webkit-appearance:none;appearance:none;">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="fTitle">Action Title</label>
+        <input type="text" id="fTitle" placeholder="e.g. Ant - Perimeter Treatment" required>
+      </div>
+      <div class="form-group products-section">
+        <label>Products (optional)</label>
+        <div id="fProductList"></div>
+        <button type="button" class="btn-add-product" id="fAddProduct">+ Add Product</button>
+      </div>
+    </div>
+    <div class="form-section section-frequency">
+      <div class="form-section-header">⏱ Frequency</div>
+      <div class="form-group">
+        <label for="fFrequencyType">Frequency Type</label>
+        <select id="fFrequencyType">
+          <option value="adhoc">Ad-hoc / As needed</option>
+          <option value="every-month">Every month</option>
+          <option value="every-2-months">Every 2 months</option>
+          <option value="every-3-months">Every 3 months</option>
+          <option value="every-4-months">Every 4 months</option>
+          <option value="every-6-months">Every 6 months</option>
+          <option value="every-12-months">Every 12 months</option>
+          <option value="every-2-years">Every 2 years</option>
+          <option value="specific-months">Specific months</option>
+          <option value="seasonal-windows">Seasonal windows</option>
+        </select>
+        <div id="freqControls"></div>
+      </div>
+      <div class="form-group">
+        <label>Frequency Label</label>
+        <div id="fFrequencyLabelDisplay" style="padding:10px 12px;border:1px solid var(--gray-border);border-radius:8px;font-size:15px;background:var(--gray-light);color:var(--text-secondary)">—</div>
+      </div>
+      <div class="form-group">
+        <label for="fNotes">Notes (optional)</label>
+        <textarea id="fNotes" placeholder="Usage instructions, tips..."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" id="formCancel">Cancel</button>
+      <button class="btn-save" id="formSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reorder Modal -->
+<div class="reorder-overlay" id="reorderOverlay"></div>
+<div class="reorder-modal" id="reorderModal">
+  <div class="handle"></div>
+  <div class="reorder-header">
+    <h2>🛒 Products to Reorder</h2>
+    <button class="close-btn" id="reorderClose">✕</button>
+  </div>
+  <div class="reorder-body" id="reorderBody"></div>
+</div>
+
+<!-- History Modal -->
+<div class="history-overlay" id="historyOverlay"></div>
+<div class="history-modal" id="historyModal">
+  <div class="handle"></div>
+  <div class="history-header">
+    <h2>📅 Maintenance History</h2>
+    <button class="close-btn" id="historyClose">✕</button>
+  </div>
+  <div class="history-body" id="historyBody"></div>
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────
+let data = null;
+let todayStr = null;
+let selectedActionId = null;
+let sortMode = 'dueDate'; // 'original' | 'dueDate'
+let editingId = null; // null = adding, string = editing
+let searchQuery = '';
+
+const BASE = '/HomeMaintenance';
+const API = `${BASE}/api/homemaintenance`;
+
+// ─── DOM refs ────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const dashboard = $('dashboard');
+const statusDot = $('statusDot');
+const overlay = $('overlay');
+const panel = $('panel');
+const panelTitle = $('panelTitle');
+const panelBody = $('panelBody');
+const panelBack = $('panelBack');
+const toastEl = $('toast');
+const sortOriginal = $('sortOriginal');
+const sortDueDate = $('sortDueDate');
+const sortCount = $('sortCount');
+const btnAddItem = $('btnAddItem');
+const searchInput = $('searchInput');
+const formOverlay = $('formOverlay');
+const formModal = $('formModal');
+const formTitle = $('formTitle');
+const formBody = $('formBody');
+const formClose = $('formClose');
+const formCancel = $('formCancel');
+const formSave = $('formSave');
+const fCategory = $('fCategory');
+const fTitle = $('fTitle');
+const fFrequencyType = $('fFrequencyType');
+const fNotes = $('fNotes');
+const fProductList = $('fProductList');
+const fAddProduct = $('fAddProduct');
+const reorderOverlay = $('reorderOverlay');
+const reorderModal = $('reorderModal');
+const reorderBody = $('reorderBody');
+const reorderClose = $('reorderClose');
+const reorderBadge = $('reorderBadge');
+
+// Date picker refs
+const dateOverlay = $('dateOverlay');
+const datePanel = $('datePanel');
+const dateInput = $('dateInput');
+const datePanelTitle = $('datePanelTitle');
+const dateConfirm = $('dateConfirm');
+const dateCancel = $('dateCancel');
+
+// History editing refs
+const fLastDone = document.createElement('div');
+fLastDone.id = 'fLastDoneGroup';
+const fHistoryContainer = document.createElement('div');
+fHistoryContainer.id = 'fHistoryContainer';
+
+let markDoneCallback = null; // callback for date confirm
+
+// ─── Toast ───────────────────────────────────────────────────────────
+let toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+}
+
+// ─── Set online status ─────────────────────────────────────────────
+function setOnline(on) {
+  statusDot.className = 'status-dot ' + (on ? 'online' : 'offline');
+}
+
+// ─── Push Notifications ────────────────────────────────────────────
+let pushSubscriptionObj = null;
+let pushEnabled = false;
+
+async function initPushNotifications() {
+  // Only show bell on mobile/PWA
+  const isPWA = window.matchMedia('(display-mode: standalone)').matches;
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  if (!isPWA && !isMobile) {
+    return; // Desktop: no push UI
+  }
+
+  const pushBell = $('pushBell');
+  if (pushBell) pushBell.style.display = 'inline-block';
+
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    updatePushBell(false, 'Not supported');
+    return;
+  }
+
+  // Check if already subscribed
+  try {
+    const reg = await navigator.serviceWorker.register('/HomeMaintenance/sw.js');
+    await navigator.serviceWorker.ready;
+
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      pushSubscriptionObj = sub;
+      pushEnabled = true;
+      updatePushBell(true, 'Push notifications enabled');
+    } else {
+      // Try to subscribe
+      await requestPushPermission(reg);
+    }
+  } catch (err) {
+    console.error('[Push] Init error:', err);
+    updatePushBell(false, 'Push setup failed');
+  }
+}
+
+async function requestPushPermission(reg) {
+  try {
+    const permResult = await Notification.requestPermission();
+    if (permResult !== 'granted') {
+      updatePushBell(false, 'Notifications blocked');
+      return;
+    }
+
+    // Get VAPID public key from server
+    const keyRes = await fetch(`${BASE}/api/homemaintenance/push/vapid-public-key`);
+    if (!keyRes.ok) throw new Error('Failed to get VAPID key');
+    const keyData = await keyRes.json();
+
+    const applicationServerKey = urlBase64ToUint8Array(keyData.publicKey);
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey
+    });
+
+    // Send subscription to server
+    const subRes = await fetch(`${BASE}/api/homemaintenance/push/subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(sub)
+    });
+
+    if (subRes.ok) {
+      pushSubscriptionObj = sub;
+      pushEnabled = true;
+      updatePushBell(true, 'Push notifications enabled');
+      showToast('🔔 Notifications enabled!');
+    }
+  } catch (err) {
+    console.error('[Push] Subscribe error:', err);
+    updatePushBell(false, 'Subscription failed');
+  }
+}
+
+function updatePushBell(enabled, tooltip) {
+  const pushBell = $('pushBell');
+  if (!pushBell) return;
+  pushBell.textContent = enabled ? '🔔' : '🔕';
+  pushBell.title = tooltip || '';
+}
+
+async function togglePushSubscribe() {
+  if (pushEnabled) {
+    // Unsubscribe
+    if (pushSubscriptionObj) {
+      try {
+        await pushSubscriptionObj.unsubscribe();
+        pushSubscriptionObj = null;
+        pushEnabled = false;
+        updatePushBell(false, 'Push notifications disabled');
+        showToast('🔕 Notifications disabled');
+      } catch (err) {
+        console.error('[Push] Unsubscribe error:', err);
+      }
+    }
+  } else {
+    // Re-subscribe
+    try {
+      const reg = await navigator.serviceWorker.register('/HomeMaintenance/sw.js');
+      await navigator.serviceWorker.ready;
+      await requestPushPermission(reg);
+    } catch (err) {
+      console.error('[Push] Re-subscribe error:', err);
+    }
+  }
+}
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const output = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    output[i] = rawData.charCodeAt(i);
+  }
+  return output;
+}
+
+// ─── Date helpers ──────────────────────────────────────────────────
+function parseDate(str) { const [y,m,d] = str.split('-'); return new Date(+y,+m-1,+d); }
+function fmtDate(str) { const d = parseDate(str); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+
+function daysBetween(a, b) {
+  const ms = parseDate(b) - parseDate(a);
+  return Math.round(ms / 86400000);
+}
+
+function toDateStr(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+// ─── Due date calculation ──────────────────────────────────────────
+function calcNextDue(action) {
+  // Manual override takes precedence over calculated date
+  if (action.overrideDue) return action.overrideDue;
+  if (action.frequencyType === 'adhoc') return null;
+  
+  const today = parseDate(todayStr);
+
+  if (!action.lastDone) {
+    // No history — find the first upcoming window/month from today
+    switch (action.frequencyType) {
+      case 'specific-months': {
+        const months = action.frequencyMonths || [];
+        if (!months.length) return null;
+        const todayM = today.getMonth() + 1;
+        let nextM = months.find(m => m >= todayM);
+        if (!nextM) nextM = months[0];
+        let y = today.getFullYear();
+        if (nextM < todayM) y++;
+        const d = new Date(y, nextM - 1, 1);
+        return toDateStr(d);
+      }
+      case 'seasonal-windows': {
+        const windows = action.seasonalWindows;
+        if (!windows || !windows.length) return null;
+        const ordered = [...windows].sort((a, b) => (a.month - b.month) || (a.day - b.day));
+        const todayM = today.getMonth() + 1;
+        const todayD = today.getDate();
+        let next = ordered.find(w => w.month > todayM || (w.month === todayM && w.day >= todayD));
+        if (!next) next = ordered[0];
+        let y = today.getFullYear();
+        if (next.month < todayM || (next.month === todayM && next.day < todayD)) y++;
+        return toDateStr(new Date(y, next.month - 1, next.day));
+      }
+      case 'every-2-years':
+      default:
+        // For every-3-months, twice-per-year, once-per-year, every-2-years with no history, just return today
+        return todayStr;
+    }
+  }
+
+  const last = parseDate(action.lastDone);
+
+  switch (action.frequencyType) {
+    case 'every-month': {
+      const d = new Date(last);
+      d.setMonth(d.getMonth() + 1);
+      return toDateStr(d);
+    }
+    case 'every-2-months': {
+      const d = new Date(last);
+      d.setMonth(d.getMonth() + 2);
+      return toDateStr(d);
+    }
+    case 'every-3-months': {
+      const d = new Date(last);
+      d.setMonth(d.getMonth() + 3);
+      return toDateStr(d);
+    }
+    case 'every-4-months': {
+      const d = new Date(last);
+      d.setMonth(d.getMonth() + 4);
+      return toDateStr(d);
+    }
+    case 'every-6-months': {
+      const d = new Date(last);
+      d.setMonth(d.getMonth() + 6);
+      return toDateStr(d);
+    }
+    case 'every-12-months': {
+      const d = new Date(last);
+      d.setMonth(d.getMonth() + 12);
+      return toDateStr(d);
+    }
+    case 'every-2-years': {
+      const d = new Date(last);
+      d.setMonth(d.getMonth() + 24);
+      return toDateStr(d);
+    }
+    case 'specific-months': {
+      const months = action.frequencyMonths || [];
+      if (!months.length) return null;
+      const lastM = last.getMonth() + 1;
+      let nextM = months.find(m => m > lastM);
+      if (!nextM) nextM = months[0];
+      let y = last.getFullYear();
+      if (nextM <= lastM) y++;
+      const d = new Date(y, nextM - 1, 1);
+      return toDateStr(d);
+    }
+    case 'seasonal-windows': {
+      const windows = action.seasonalWindows;
+      if (!windows || !windows.length) return null;
+      const ordered = [...windows].sort((a, b) => (a.month - b.month) || (a.day - b.day));
+      const lastM = last.getMonth() + 1;
+      const lastD = last.getDate();
+      let next = ordered.find(w => w.month > lastM || (w.month === lastM && w.day > lastD));
+      if (!next) next = ordered[0];
+      let y = last.getFullYear();
+      if (next.month < lastM || (next.month === lastM && next.day <= lastD)) y++;
+      const d = new Date(y, next.month - 1, next.day);
+      if (d <= today) {
+        const idx = ordered.indexOf(next);
+        const nxt = ordered[(idx + 1) % ordered.length];
+        if (nxt !== next) {
+          let ny = y;
+          if (nxt.month < next.month || (nxt.month === next.month && nxt.day <= next.day)) ny++;
+          const nd = new Date(ny, nxt.month - 1, nxt.day);
+          return toDateStr(nd);
+        }
+        const nd = new Date(y + 1, next.month - 1, next.day);
+        return toDateStr(nd);
+      }
+      return toDateStr(d);
+    }
+    default:
+      return null;
+  }
+}
+
+function getStatus(action) {
+  const due = action.nextDue || calcNextDue(action);
+  if (!due) return 'none';
+  const days = daysBetween(todayStr, due);
+  if (days <= 0) return 'red';
+  if (days <= 30) return 'yellow';
+  return 'none';
+}
+
+function getWindowLabel(action) {
+  // Returns a short label like "July", "Late Feb/Mar", "October" for due date display
+  if (action.frequencyType === 'specific-months') {
+    if (!action.nextDue) return action.frequencyLabel || '';
+    const monthNum = parseDate(action.nextDue).getMonth() + 1;
+    const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return monthNames[monthNum - 1] || '';
+  }
+  if (action.frequencyType === 'seasonal-windows') {
+    const windows = action.seasonalWindows;
+    if (!windows || !windows.length || !action.nextDue) return action.frequencyLabel || '';
+    const dueMonth = parseDate(action.nextDue).getMonth() + 1;
+    const dueDay = parseDate(action.nextDue).getDate();
+    const match = windows.find(w => w.month === dueMonth && Math.abs(w.day - dueDay) <= 5);
+    return match ? match.label : action.frequencyLabel || '';
+  }
+  if (action.frequencyType === 'every-month' || action.frequencyType === 'every-2-months' || action.frequencyType === 'every-3-months' || action.frequencyType === 'every-4-months' || action.frequencyType === 'every-6-months' || action.frequencyType === 'every-12-months' || action.frequencyType === 'every-2-years') {
+    if (!action.nextDue) return '';
+    const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const m = parseDate(action.nextDue).getMonth();
+    return monthNames[m] || '';
+  }
+  return '';
+}
+
+function getDueSortKey(action) {
+  // Lower = sooner
+  if (action.frequencyType === 'adhoc' && !action.nextDue && !action.overrideDue) return 999999;
+  const d = action.nextDue || calcNextDue(action);
+  if (!d) return 999998;
+  const days = daysBetween(todayStr, d);
+  if (days <= 0) return days - 1000; // overdue first
+  return days;
+}
+
+// ─── Category helpers ────────────────────────────────────────────
+function getCategories() {
+  return (data && data.categories) || ['Insect', 'Lawn', 'House', 'Interior'];
+}
+
+function populateCategorySelect(selectedCat) {
+  const cats = getCategories();
+  fCategory.innerHTML = '';
+  for (const c of cats) {
+    const opt = document.createElement('option');
+    opt.value = c;
+    opt.textContent = c;
+    if (c === selectedCat) opt.selected = true;
+    fCategory.appendChild(opt);
+  }
+  // Add option to create new category
+  const newOpt = document.createElement('option');
+  newOpt.value = '__new__';
+  newOpt.textContent = '+ Create New Category...';
+  newOpt.style.color = 'var(--green-mid)';
+  newOpt.style.fontWeight = '600';
+  fCategory.appendChild(newOpt);
+}
+
+function addNewCategory(catName) {
+  if (!data.categories) data.categories = ['Insect', 'Lawn', 'House', 'Interior'];
+  if (!data.categories.includes(catName)) {
+    data.categories.push(catName);
+  }
+}
+
+// ─── Product helpers ─────────────────────────────────────────────
+function getActionProducts(action) {
+  if (action.products && Array.isArray(action.products) && action.products.length > 0) {
+    return action.products;
+  }
+  // Fallback to legacy single product string
+  if (action.product) {
+    return [{ name: action.product, needsReorder: false }];
+  }
+  return [];
+}
+
+function getProductString(action) {
+  const prods = getActionProducts(action);
+  return prods.map(p => p.name).join(', ');
+}
+
+function getReorderCount() {
+  if (!data || !data.actions) return 0;
+  let count = 0;
+  for (const a of data.actions) {
+    const prods = getActionProducts(a);
+    for (const p of prods) {
+      if (p.needsReorder) count++;
+    }
+  }
+  // Include manual items
+  if (data.manualItems) {
+    for (const m of data.manualItems) {
+      if (m.needsReorder) count++;
+    }
+  }
+  return count;
+}
+
+function updateReorderBadge() {
+  const count = getReorderCount();
+  if (count > 0) {
+    reorderBadge.textContent = count > 99 ? '99+' : count;
+    reorderBadge.style.display = 'flex';
+  } else {
+    reorderBadge.style.display = 'none';
+  }
+}
+
+// ─── Search ─────────────────────────────────────────────────────────
+function matchesSearch(action, query) {
+  if (!query) return true;
+  const q = query.toLowerCase();
+  const prods = getActionProducts(action);
+  const productText = prods.map(p => p.name).join(' ').toLowerCase();
+  return (
+    (action.title || '').toLowerCase().includes(q) ||
+    productText.includes(q) ||
+    (action.notes || '').toLowerCase().includes(q) ||
+    (action.category || '').toLowerCase().includes(q) ||
+    (action.frequencyLabel || '').toLowerCase().includes(q)
+  );
+}
+
+// ─── Render Dashboard ─────────────────────────────────────────────
+function renderDashboard() {
+  if (!data) return;
+
+  // Calc for all
+  for (const a of data.actions) {
+    a.nextDue = calcNextDue(a);
+  }
+
+  // Filter by search
+  let filtered = data.actions.filter(a => matchesSearch(a, searchQuery));
+
+  // Sort
+  let sorted = [...filtered];
+  if (sortMode === 'dueDate') {
+    sorted.sort((a, b) => {
+      const ka = getDueSortKey(a);
+      const kb = getDueSortKey(b);
+      if (ka !== kb) return ka - kb;
+      // Secondary: category order, then original order
+      const cats = getCategories();
+      const ca = cats.indexOf(a.category);
+      const cb = cats.indexOf(b.category);
+      if (ca !== cb) return ca - cb;
+      return 0;
+    });
+  }
+
+  // Update count
+  sortCount.textContent = `${filtered.length} item${filtered.length !== 1 ? 's' : ''}`;
+
+  if (filtered.length === 0) {
+    dashboard.innerHTML = '<div class="no-results">No items match your search.</div>';
+    return;
+  }
+
+  let html = '';
+  let lastCat = '';
+
+  for (const a of sorted) {
+    // Category header (only in original mode; in due date mode skip)
+    if (sortMode === 'original' && a.category !== lastCat) {
+      lastCat = a.category;
+      html += `<div class="category-header">${a.category}</div>`;
+    }
+
+    const status = getStatus(a);
+    const statusClass = status === 'red' ? 'status-red' : status === 'yellow' ? 'status-yellow' : '';
+    const lastStr = a.lastDone ? fmtDate(a.lastDone) : '—';
+
+    // Product display
+    const prods = getActionProducts(a);
+    let productHtml = '';
+    if (prods.length > 0) {
+      const items = prods.map(p => {
+        const icon = p.needsReorder ? '🔄 ' : '';
+        return `<span class="product-item${p.needsReorder ? ' needs-reorder' : ''}">${icon}${escHtml(p.name)}</span>`;
+      }).join('');
+      productHtml = `<div class="card-product">${items}</div>`;
+    }
+
+    let dueStr, dueLabel;
+    const effectiveDue = a.nextDue || a.overrideDue;
+    const winLabel = getWindowLabel(a);
+    const winSuffix = winLabel ? ` (${winLabel})` : '';
+    if (a.frequencyType === 'adhoc' && !effectiveDue) {
+      dueStr = '';
+      dueLabel = 'Ad-hoc';
+    } else if (effectiveDue) {
+      const days = daysBetween(todayStr, a.nextDue);
+      if (days <= 0) dueStr = `⚠ Overdue${winSuffix}`;
+      else if (days === 1) dueStr = `Due tomorrow${winSuffix}`;
+      else dueStr = `Due in ${days} days${winSuffix}`;
+      dueLabel = fmtDate(a.nextDue) + winSuffix;
+    } else {
+      dueStr = '';
+      dueLabel = '—';
+    }
+
+    html += `
+      <div class="action-card ${statusClass}" data-id="${a.id}">
+        <div class="card-inner">
+          <div class="card-title">${escHtml(a.title)}</div>
+          <div class="card-category">${escHtml(a.category)}</div>
+          ${productHtml}
+          <div class="card-meta">
+            <span><span class="label">Last:</span> ${lastStr}</span>
+            <span class="value">${dueStr || dueLabel}</span>
+          </div>
+        </div>
+      </div>`;
+  }
+  // Add version stamp at bottom
+  html += `<div style="text-align:right;padding:16px 4px 8px;font-size:11px;color:var(--text-secondary)" id="versionStamp">v. 05/29/26 @ 10:44 PM Docker</div>`;
+
+  dashboard.innerHTML = html;
+
+  dashboard.querySelectorAll('.action-card').forEach(el => {
+    el.addEventListener('click', () => {
+      showDetail(el.dataset.id);
+    });
+  });
+
+  updateReorderBadge();
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ─── Detail Panel ────────────────────────────────────────────
+function showDetail(id) {
+  const action = data.actions.find(a => a.id === id);
+  if (!action) return;
+  selectedActionId = id;
+
+  panelTitle.textContent = action.title;
+
+  // Calculate next due again
+  action.nextDue = calcNextDue(action);
+  const status = getStatus(action);
+
+  let dueHtml;
+  const panelDue = action.nextDue || action.overrideDue;
+  if (action.frequencyType === 'adhoc' && !panelDue) {
+    dueHtml = '<span style="color:var(--text-secondary)">Ad-hoc — as needed</span>';
+  } else if (panelDue) {
+    const days = daysBetween(todayStr, action.nextDue);
+    let color = '';
+    if (days <= 0) color = 'var(--red-border)';
+    else if (days <= 30) color = 'var(--yellow-border)';
+    else color = 'var(--green-light)';
+    dueHtml = `<span style="color:${color}; font-weight:600">${fmtDate(action.nextDue)}${days > 0 ? ` (${days} days)` : ' ⚠ Overdue'}</span>`;
+  } else {
+    dueHtml = '<span style="color:var(--text-secondary)">—</span>';
+  }
+
+  // Products display
+  const prods = getActionProducts(action);
+  let productHtml;
+  if (prods.length > 0) {
+    const items = prods.map(p => {
+      const reorderIcon = p.needsReorder ? '<span class="reorder-icon">🔄</span>' : '';
+      return `<div class="product-list-item">${reorderIcon}<span>${escHtml(p.name)}</span></div>`;
+    }).join('');
+    productHtml = `<span class="dd">${items}</span>`;
+  } else {
+    productHtml = '<span class="dd"><span style="color:var(--text-secondary);font-style:italic">No product specified</span></span>';
+  }
+
+  // History
+  let historyHtml = '';
+  if (action.history && action.history.length > 0) {
+    const sorted = [...action.history].sort().reverse();
+    historyHtml = '<ul class="history-list">';
+    for (const h of sorted) {
+      historyHtml += `<li><span class="dot"></span><span class="date-label">${fmtDate(h)}</span></li>`;
+    }
+    historyHtml += '</ul>';
+  } else {
+    historyHtml = '<div class="history-empty">No applications recorded yet</div>';
+  }
+
+  panelBody.innerHTML = `
+    <span class="detail-category">${escHtml(action.category)}</span>
+    <div class="detail-row">
+      <span class="dt">Products</span>
+      ${productHtml}
+    </div>
+    <div class="detail-row">
+      <span class="dt">Frequency</span>
+      <span class="dd">${escHtml(action.frequencyLabel)}</span>
+    </div>
+    ${action.notes ? `<div class="detail-row">
+      <span class="dt">Notes</span>
+      <span class="dd" style="color:var(--text-secondary); font-size:13px">${escHtml(action.notes)}</span>
+    </div>` : ''}
+    <div class="detail-row">
+      <span class="dt">Last Done</span>
+      <span class="dd">${action.lastDone ? fmtDate(action.lastDone) : '—'}</span>
+    </div>
+    <div class="detail-row">
+      <span class="dt">Next Due</span>
+      <span class="dd">${dueHtml}</span>
+    </div>
+
+    <div class="history-section">
+      <h3>Application History</h3>
+      ${historyHtml}
+    </div>
+
+    <div class="panel-actions">
+      <button class="btn-edit" id="btnEditItem">✏️ Edit</button>
+      <button class="btn-done" id="btnMarkDone">✓ Mark as Done</button>
+    </div>
+    <div style="margin-top:12px;text-align:center">
+      <button id="btnDeleteItem" style="background:none;border:1px solid var(--red-border);border-radius:8px;padding:10px 20px;font-size:14px;color:var(--red-border);cursor:pointer;width:100%;font-weight:500">🗑 Delete Item</button>
+    </div>
+  `;
+
+  // Mark done handler — shows date picker popup
+  const btnDone = $('btnMarkDone');
+  if (btnDone) {
+    btnDone.addEventListener('click', () => {
+      // If there's a future override date, ask if user wants to clear it
+      if (action.overrideDue) {
+        const dueDate = new Date(action.overrideDue + 'T00:00:00');
+        const today = new Date(todayStr + 'T00:00:00');
+        if (dueDate >= today) {
+          const msg = `This item has a future override due date of ${fmtDate(action.overrideDue)}. Clear it?`;
+          if (confirm(msg)) {
+            action.overrideDue = undefined;
+          }
+        }
+      }
+      datePanelTitle.textContent = `Mark "${action.title}" as Done`;
+      dateInput.value = todayStr;
+      dateInput.max = todayStr;
+      markDoneCallback = async (selectedDate) => {
+        hideDatePicker();
+        const btn = $('btnMarkDone');
+        if (!btn) return;
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        try {
+          if (!action.history) action.history = [];
+          if (!action.history.includes(selectedDate)) {
+            action.history.push(selectedDate);
+          }
+          action.lastDone = selectedDate;
+          action.nextDue = calcNextDue(action);
+
+          const ok = await saveToServer();
+          if (ok) {
+            showToast('✓ Saved!');
+            renderDashboard();
+            showDetail(action.id);
+          } else {
+            showToast('⚠ Save failed');
+            btn.disabled = false;
+            btn.textContent = '✓ Mark as Done';
+          }
+        } catch (e) {
+          showToast('⚠ Error saving');
+          btn.disabled = false;
+          btn.textContent = '✓ Mark as Done';
+        }
+      };
+      showDatePicker();
+    });
+  }
+
+  // Edit button handler
+  const btnEdit = $('btnEditItem');
+  if (btnEdit) {
+    btnEdit.addEventListener('click', () => {
+      hideDetail();
+      openForm(action);
+    });
+  }
+
+  // Delete button handler
+  const btnDelete = $('btnDeleteItem');
+  if (btnDelete) {
+    btnDelete.addEventListener('click', async () => {
+      const msg = `Delete "${action.title}"? This cannot be undone.`;
+      if (!confirm(msg)) return;
+      const idx = data.actions.findIndex(a => a.id === action.id);
+      if (idx >= 0) {
+        data.actions.splice(idx, 1);
+        const ok = await saveToServer();
+        if (ok) {
+          showToast('✓ Deleted!');
+          hideDetail();
+          renderDashboard();
+        } else {
+          showToast('⚠ Delete failed');
+        }
+      }
+    });
+  }
+
+  overlay.classList.add('open');
+  panel.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function hideDetail() {
+  overlay.classList.remove('open');
+  panel.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+overlay.addEventListener('click', hideDetail);
+panelBack.addEventListener('click', hideDetail);
+
+// ─── Date picker ────────────────────────────────────────────────
+function showDatePicker() {
+  dateOverlay.classList.add('open');
+  datePanel.classList.add('open');
+}
+function hideDatePicker() {
+  dateOverlay.classList.remove('open');
+  datePanel.classList.remove('open');
+  markDoneCallback = null;
+}
+dateOverlay.addEventListener('click', hideDatePicker);
+dateCancel.addEventListener('click', hideDatePicker);
+dateConfirm.addEventListener('click', () => {
+  if (markDoneCallback) {
+    markDoneCallback(dateInput.value);
+  }
+});
+
+// ─── Product Editor (inside form) ──────────────────────────────
+let formProducts = []; // Array of {name, needsReorder}
+
+function renderProductEditor() {
+  fProductList.innerHTML = '';
+  formProducts.forEach((prod, idx) => {
+    const row = document.createElement('div');
+    row.className = 'product-row';
+    const reorderClass = prod.needsReorder ? 'reorder-on' : '';
+    row.innerHTML = `
+      <input type="text" class="product-input" value="${escHtml(prod.name)}" placeholder="Product name" style="flex:1;padding:10px 12px;border:1px solid var(--gray-border);border-radius:8px;font-size:15px;font-family:inherit;color:var(--text);background:var(--white);-webkit-appearance:none;appearance:none;">
+      <button type="button" class="product-reorder-btn ${reorderClass}" data-idx="${idx}">${prod.needsReorder ? '🔄' : '📦'} <span>Reorder</span></button>
+      <button type="button" class="product-remove-btn" data-idx="${idx}">✕</button>
+    `;
+    fProductList.appendChild(row);
+
+    // Wire up input change
+    const nameInput = row.querySelector('.product-input');
+    nameInput.addEventListener('input', () => {
+      formProducts[idx].name = nameInput.value;
+      markFormDirty();
+    });
+
+    // Wire up reorder button
+    const reorderBtn = row.querySelector('.product-reorder-btn');
+    reorderBtn.addEventListener('click', () => {
+      formProducts[idx].needsReorder = !formProducts[idx].needsReorder;
+      renderProductEditor();
+      markFormDirty();
+    });
+  });
+
+  // Wire up remove buttons
+  fProductList.querySelectorAll('.product-remove-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.idx);
+      formProducts.splice(idx, 1);
+      renderProductEditor();
+      markFormDirty();
+    });
+  });
+}
+
+fAddProduct.addEventListener('click', () => {
+  formProducts.push({ name: '', needsReorder: false });
+  renderProductEditor();
+  markFormDirty();
+  // Scroll to the new product
+  setTimeout(() => {
+    const lastRow = fProductList.lastElementChild;
+    if (lastRow) {
+      const input = lastRow.querySelector('.product-input');
+      if (input) input.focus();
+    }
+  }, 100);
+});
+
+// ─── Form (Add / Edit) ─────────────────────────────────────────
+function openForm(action) {
+  editingId = action ? action.id : null;
+  formTitle.textContent = action ? 'Edit Item' : 'Add New Item';
+  resetFormDirty();
+
+  // Populate category select
+  const selectedCat = action ? action.category : 'Insect';
+  populateCategorySelect(selectedCat);
+
+  // Populate
+  fTitle.value = action ? action.title : '';
+  fFrequencyType.value = action ? action.frequencyType : 'adhoc';
+  fNotes.value = action ? (action.notes || '') : '';
+
+  // Populate products
+  if (action) {
+    formProducts = getActionProducts(action).map(p => ({ name: p.name, needsReorder: !!p.needsReorder }));
+  } else {
+    formProducts = [];
+  }
+  renderProductEditor();
+
+  // Auto-generate label for display
+  autoGenerateLabel();
+
+  // Set auto-generated label display (edit mode: show saved label; add mode: keep auto-generated)
+  const labelDisplay = $('fFrequencyLabelDisplay');
+  if (labelDisplay && action && action.frequencyLabel) {
+    labelDisplay.textContent = action.frequencyLabel;
+  }
+
+  // Add last done and history editing fields (only for edit mode)
+  const notesGroup = fNotes.closest('.form-group');
+  let extra = notesGroup.nextElementSibling;
+  // Remove any existing extra fields
+    while (extra && (extra.id === 'fManualSection' || extra.id === 'fHistorySection' || extra.id === 'fCalcDueGroup' || extra.id === 'fOverrideDueGroup' || extra.id === 'fLastDoneGroup' || extra.id === 'fHistoryContainer' || extra.id === 'fHistoryBtnGroup')) {
+    const toRemove = extra;
+    extra = extra.nextElementSibling;
+    toRemove.remove();
+  }
+
+  // ── Manual Editing section (Last Done, Calculated, Override) ──
+    const manualSection = document.createElement('div');
+    manualSection.id = 'fManualSection';
+    manualSection.className = 'form-section section-manual';
+    manualSection.innerHTML = `<div class="form-section-header">✏️ Manual Editing</div>
+      <div id="fManualFields"></div>`;
+    notesGroup.parentNode.insertBefore(manualSection, notesGroup.nextElementSibling);
+    const fManualFields = document.getElementById('fManualFields');
+
+    // 1) Last Done date field (first) — read-only, auto-calculated from latest history date
+    fLastDone.innerHTML = `
+      <div class="form-group" style="color:var(--text-secondary)">
+        <label style="font-size:13px;font-weight:600;">Last Done Date</label>
+        <div id="fLastDoneDisplay" style="padding:10px 12px;border:1px solid var(--gray-border);border-radius:8px;font-size:15px;background:var(--gray-light)">${(action || {}).lastDone ? fmtDate(action.lastDone) : '—'}</div>
+        <div class="freq-hint" style="margin-top:4px">Auto-calculated from Application History</div>
+      </div>
+    `;
+    fManualFields.appendChild(fLastDone);
+
+    // 2) Calculated Next Due (read-only, second)
+    const calcAction = action ? Object.assign({}, action, { overrideDue: undefined }) : {};
+    const calculatedDue = calcNextDue(calcAction);
+    const calcDueStr = calculatedDue ? fmtDate(calculatedDue) : '—';
+    const calcDueDiv = document.createElement('div');
+    calcDueDiv.id = 'fCalcDueGroup';
+    calcDueDiv.innerHTML = `
+      <div class="form-group" style="color:var(--text-secondary)">
+        <label style="font-size:13px;font-weight:600;">Calculated Next Due</label>
+        <div style="padding:10px 12px;border:1px solid var(--gray-border);border-radius:8px;font-size:15px;background:var(--gray-light)">${calcDueStr}</div>
+      </div>
+    `;
+    fManualFields.appendChild(calcDueDiv);
+
+    // 3) Override Due Date field (third)
+    const fOverrideDue = document.createElement('div');
+    fOverrideDue.id = 'fOverrideDueGroup';
+    const ovVal = (action || {}).overrideDue || '';
+    fOverrideDue.innerHTML = `
+      <div class="form-group">
+        <label for="fOverrideDueInput">Override Due Date (optional — overrides calculated date)</label>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="date" id="fOverrideDueInput" value="${ovVal}" style="flex:1">
+          <button id="fOverrideDueClear" title="Clear override date" style="background:none;border:1px solid var(--gray-border);border-radius:8px;font-size:20px;color:var(--red-border);cursor:pointer;padding:8px 12px;line-height:1;flex-shrink:0;${ovVal ? '' : 'display:none'}">✕</button>
+        </div>
+        <div class="freq-hint" style="margin-top:4px">Leave blank to use the calculated due date</div>
+      </div>
+    `;
+    fManualFields.appendChild(fOverrideDue);
+    // Wire up the clear button
+    const clearBtn = document.getElementById('fOverrideDueClear');
+    const inputEl = document.getElementById('fOverrideDueInput');
+    if (clearBtn && inputEl) {
+      clearBtn.addEventListener('click', () => {
+        inputEl.value = '';
+        clearBtn.style.display = 'none';
+      });
+      inputEl.addEventListener('change', () => {
+        clearBtn.style.display = inputEl.value ? '' : 'none';
+      });
+    }
+
+    // ── History section (after Manual Editing) ──
+    const histSection = document.createElement('div');
+    histSection.id = 'fHistorySection';
+    histSection.className = 'form-section section-history';
+    histSection.innerHTML = `<div class="form-section-header">📅 Application History</div>
+      <div id="fHistoryItems"></div>
+      <div id="fHistoryBtnGroup"><button id="fHistAdd" style="background:none;border:1px dashed var(--gray-border);border-radius:8px;padding:8px;font-size:13px;color:var(--green-mid);cursor:pointer;width:100%;margin-top:6px">+ Add date to history</button></div>`;
+    manualSection.parentNode.insertBefore(histSection, manualSection.nextElementSibling);
+
+    // Helper: update Last Done display based on latest history date
+    function refreshLastDoneDisplay() {
+      const displayEl = document.getElementById('fLastDoneDisplay');
+      if (!displayEl) return;
+      const dateInputs = document.querySelectorAll('.f-hist-date');
+      let latestDate = null;
+      dateInputs.forEach(inp => {
+        if (inp.value && (!latestDate || inp.value > latestDate)) {
+          latestDate = inp.value;
+        }
+      });
+      displayEl.textContent = latestDate ? fmtDate(latestDate) : '—';
+    }
+
+    // Populate history items
+    const hist = (action || {}).history || [];
+    const histItems = document.getElementById('fHistoryItems');
+    for (let i = 0; i < hist.length; i++) {
+      const div = document.createElement('div');
+      div.style.cssText = 'display:flex;gap:6px;margin-bottom:6px;align-items:center';
+      div.innerHTML = `<input type="date" class="f-hist-date" value="${hist[i]}" style="flex:1">
+        <button class="f-hist-remove" style="background:none;border:none;font-size:18px;color:var(--red-border);cursor:pointer;padding:4px">✕</button>`;
+      histItems.appendChild(div);
+      // Wire up date change to update Last Done display
+      div.querySelector('.f-hist-date').addEventListener('change', () => {
+        refreshLastDoneDisplay();
+        markFormDirty();
+      });
+    }
+
+    // Wire up remove buttons
+    document.querySelectorAll('.f-hist-remove').forEach(btn => {
+      btn.addEventListener('click', () => { btn.closest('div').remove(); refreshLastDoneDisplay(); markFormDirty(); });
+    });
+
+    // Wire up add button
+    document.getElementById('fHistAdd').addEventListener('click', () => {
+      const container = document.getElementById('fHistoryItems');
+      const div = document.createElement('div');
+      div.style.cssText = 'display:flex;gap:6px;margin-bottom:6px;align-items:center';
+      div.innerHTML = `<input type="date" class="f-hist-date" value="" style="flex:1">
+        <button class="f-hist-remove" style="background:none;border:none;font-size:18px;color:var(--red-border);cursor:pointer;padding:4px">✕</button>`;
+      container.appendChild(div);
+      div.querySelector('.f-hist-date').addEventListener('change', () => {
+        refreshLastDoneDisplay();
+        markFormDirty();
+      });
+      div.querySelector('.f-hist-remove').addEventListener('click', () => { div.remove(); refreshLastDoneDisplay(); markFormDirty(); });
+      markFormDirty();
+    });
+
+    // Initial refresh
+    refreshLastDoneDisplay();
+
+  buildFreqControls(action);
+
+  formOverlay.classList.add('open');
+  formModal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+// Track form dirty state for cancel confirmation
+let formHasChanges = false;
+function markFormDirty() { formHasChanges = true; }
+function resetFormDirty() { formHasChanges = false; }
+
+function hideForm() {
+  if (formHasChanges) {
+    if (editingId !== null) {
+      if (!confirm('Discard changes to this item?')) return;
+    } else {
+      if (!confirm('Discard this new item?')) return;
+    }
+  }
+  formOverlay.classList.remove('open');
+  formModal.classList.remove('open');
+  document.body.style.overflow = '';
+  editingId = null;
+  resetFormDirty();
+}
+
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const SEASONS = [
+  { label: 'Early Spring (Feb/Mar)', month: 3, day: 1 },
+  { label: 'Late Feb/Mar', month: 3, day: 15 },
+  { label: 'Late Mar/Apr', month: 4, day: 1 },
+  { label: 'April/May', month: 5, day: 1 },
+  { label: 'Late Spring (Apr/May)', month: 5, day: 1 },
+  { label: 'Late May', month: 5, day: 25 },
+  { label: 'Early Summer (Jun/Jul)', month: 6, day: 1 },
+  { label: 'Late Jun/Jul', month: 7, day: 1 },
+  { label: 'Mid-Summer (Jul/Aug)', month: 8, day: 1 },
+  { label: 'July/Aug', month: 8, day: 1 },
+  { label: 'Late Summer (Aug/Sep)', month: 9, day: 1 },
+  { label: 'Sept/Oct', month: 10, day: 1 },
+  { label: 'Early Fall (Oct/Nov)', month: 10, day: 1 },
+  { label: 'Oct/Nov', month: 10, day: 15 },
+  { label: 'Late Fall (Dec/Jan)', month: 12, day: 1 },
+];
+
+function autoGenerateLabel() {
+  const freqType = fFrequencyType.value;
+  let label = '';
+  if (freqType === 'adhoc') {
+    label = 'As needed';
+  } else if (freqType === 'every-month') {
+    label = 'Every month';
+  } else if (freqType === 'every-2-months') {
+    label = 'Every 2 months';
+  } else if (freqType === 'every-3-months') {
+    label = 'Every 3 months';
+  } else if (freqType === 'every-4-months') {
+    label = 'Every 4 months';
+  } else if (freqType === 'every-6-months') {
+    label = 'Every 6 months';
+  } else if (freqType === 'every-12-months') {
+    label = 'Every 12 months';
+  } else if (freqType === 'every-2-years') {
+    label = 'Every 2 years';
+  } else if (freqType === 'specific-months') {
+    const cbs = document.querySelectorAll('.f-month-cb');
+    const selected = [];
+    cbs.forEach(cb => { if (cb.checked) selected.push(parseInt(cb.value)); });
+    if (selected.length > 0) {
+      label = selected.sort((a,b) => a-b).map(m => MONTH_NAMES[m-1]).join(' & ');
+    }
+  } else if (freqType === 'seasonal-windows') {
+    const selects = document.querySelectorAll('.f-seasonal-select');
+    const labels = [];
+    selects.forEach(sel => { if (sel.value) labels.push(sel.value); });
+    if (labels.length > 0) {
+      label = labels.join(', ');
+    }
+  }
+  const labelEl = document.getElementById('fFrequencyLabelDisplay');
+  if (labelEl) labelEl.textContent = label || '—';
+}
+
+function buildFreqControls(action) {
+  const container = $('freqControls');
+  container.innerHTML = '';
+  const freqType = fFrequencyType.value;
+
+  if (freqType === 'specific-months') {
+    const months = action ? (action.frequencyMonths || []) : [];
+    let html = '<div style="margin-top:8px;"><label style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;display:block">Select months:</label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">';
+    for (let i = 0; i < 12; i++) {
+      const checked = months.includes(i + 1) ? 'checked' : '';
+      html += `<label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer;padding:4px 6px;border-radius:6px;background:${checked ? 'var(--green-mid)' : 'var(--gray-light)'};color:${checked ? 'white' : 'var(--text)'}">
+        <input type="checkbox" class="f-month-cb" value="${i+1}" ${checked} style="display:none">
+        ${MONTH_NAMES[i]}
+      </label>`;
+    }
+    html += '</div></div>';
+    container.innerHTML = html;
+
+    // Toggle background on click
+    container.querySelectorAll('.f-month-cb').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const lbl = cb.closest('label');
+        if (cb.checked) {
+          lbl.style.background = 'var(--green-mid)';
+          lbl.style.color = 'white';
+        } else {
+          lbl.style.background = 'var(--gray-light)';
+          lbl.style.color = 'var(--text)';
+        }
+        autoGenerateLabel();
+      });
+    });
+  } else if (freqType === 'seasonal-windows') {
+    const windows = action ? (action.seasonalWindows || []) : [];
+    let html = '<div style="margin-top:8px;"><label style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;display:block">Select seasonal windows:</label><div id="fSeasonalList">';
+    if (windows.length > 0) {
+      for (const w of windows) {
+        html += `<div style="display:flex;gap:6px;margin-bottom:6px;align-items:center">
+          <select class="f-seasonal-select" style="flex:1;padding:8px;border:1px solid var(--gray-border);border-radius:8px;font-size:14px">`;
+        for (const s of SEASONS) {
+          const sel = (s.label === w.label) ? 'selected' : '';
+          html += `<option value="${s.label}" ${sel}>${s.label}</option>`;
+        }
+        html += `</select>
+          <button class="f-seasonal-remove" style="background:none;border:none;font-size:18px;color:var(--red-border);cursor:pointer;padding:4px">✕</button>
+        </div>`;
+      }
+    }
+    html += '</div>';
+    html += `<button id="fSeasonalAdd" style="background:none;border:1px dashed var(--gray-border);border-radius:8px;padding:8px;font-size:13px;color:var(--green-mid);cursor:pointer;width:100%">+ Add seasonal window</button>`;
+    html += '</div>';
+    container.innerHTML = html;
+
+    // Wire up remove buttons
+    container.querySelectorAll('.f-seasonal-remove').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.closest('div').remove();
+        autoGenerateLabel();
+      });
+    });
+
+    // Wire up add button
+    const addBtn = container.querySelector('#fSeasonalAdd');
+    if (addBtn) {
+      addBtn.addEventListener('click', () => {
+        const list = container.querySelector('#fSeasonalList');
+        const div = document.createElement('div');
+        div.style.cssText = 'display:flex;gap:6px;margin-bottom:6px;align-items:center';
+        let selHtml = '<select class="f-seasonal-select" style="flex:1;padding:8px;border:1px solid var(--gray-border);border-radius:8px;font-size:14px">';
+        for (const s of SEASONS) {
+          selHtml += `<option value="${s.label}">${s.label}</option>`;
+        }
+        selHtml += '</select>';
+        div.innerHTML = `${selHtml}<button class="f-seasonal-remove" style="background:none;border:none;font-size:18px;color:var(--red-border);cursor:pointer;padding:4px">✕</button>`;
+        list.appendChild(div);
+        div.querySelector('.f-seasonal-remove').addEventListener('click', () => div.remove());
+        autoGenerateLabel();
+      });
+    }
+    // Wire up existing seasonal selects to autoGenerateLabel
+    container.querySelectorAll('.f-seasonal-select').forEach(sel => {
+      sel.addEventListener('change', autoGenerateLabel);
+    });
+    autoGenerateLabel();
+  } else {
+    // Simple hint for other types
+    const hints = {
+      'adhoc': 'No automatic due date calculation',
+      'every-month': 'Next due = last done + 1 month',
+      'every-2-months': 'Next due = last done + 2 months',
+      'every-3-months': 'Next due = last done + 3 months',
+      'every-4-months': 'Next due = last done + 4 months',
+      'every-6-months': 'Next due = last done + 6 months',
+      'every-12-months': 'Next due = last done + 12 months',
+      'every-2-years': 'Next due = last done + 2 years (24 months)',
+    };
+    const hint = document.createElement('div');
+    hint.className = 'freq-hint';
+    hint.textContent = hints[freqType] || '';
+    container.appendChild(hint);
+    autoGenerateLabel();
+  }
+}
+
+fFrequencyType.addEventListener('change', () => {
+  const action = editingId ? data.actions.find(a => a.id === editingId) : null;
+  buildFreqControls(action);
+  autoGenerateLabel();
+});
+
+// Wire up category dropdown to show/hide new-category input
+fCategory.addEventListener('change', () => {
+  const newCatDiv = document.getElementById('fNewCategoryInput');
+  if (newCatDiv) {
+    newCatDiv.style.display = fCategory.value === '__new__' ? 'block' : 'none';
+    if (fCategory.value === '__new__') {
+      const inp = document.getElementById('fNewCategoryName');
+      if (inp) setTimeout(() => inp.focus(), 100);
+    }
+  }
+});
+
+// Mark form dirty when any main field changes
+[fTitle, fFrequencyType, fNotes, fCategory].forEach(el => {
+  el.addEventListener('change', markFormDirty);
+  el.addEventListener('input', markFormDirty);
+});
+
+// Mark form dirty for any change within the form modal (catches dynamic inputs too)
+formModal.addEventListener('change', (e) => {
+  if (e.target.matches('input, select, textarea')) {
+    markFormDirty();
+  }
+});
+
+formClose.addEventListener('click', hideForm);
+formCancel.addEventListener('click', hideForm);
+formOverlay.addEventListener('click', hideForm);
+
+formSave.addEventListener('click', async () => {
+  const title = fTitle.value.trim();
+  let category = fCategory.value;
+  const freqType = fFrequencyType.value;
+  const labelEl = $('fFrequencyLabelDisplay');
+  const freqLabel = labelEl ? labelEl.textContent.trim() : '';
+  const notes = fNotes.value.trim();
+
+  if (!title) { showToast('⚠ Title is required'); return; }
+  if (!freqLabel || freqLabel === '—') { showToast('⚠ Frequency label is required'); return; }
+
+  // Handle "Create New Category" — read from inline input
+  if (category === '__new__') {
+    const newCatInput = document.getElementById('fNewCategoryName');
+    const newCatName = newCatInput ? newCatInput.value.trim() : '';
+    if (!newCatName) {
+      showToast('⚠ Please enter a category name');
+      return;
+    }
+    category = newCatName;
+    addNewCategory(category);
+  }
+
+  // Read products from form
+  // Filter out empty product names
+  const validProducts = formProducts.filter(p => p.name.trim() !== '').map(p => ({
+    name: p.name.trim(),
+    needsReorder: !!p.needsReorder
+  }));
+
+  if (validProducts.length === 0) {
+    // Allow saving without any products
+  }
+
+  formSave.disabled = true;
+  formSave.textContent = 'Saving...';
+
+  // Read frequency controls (month checkboxes / seasonal windows)
+  let frequencyMonths = null;
+  let seasonalWindows = null;
+  const monthCbs = document.querySelectorAll('.f-month-cb');
+  if (monthCbs.length > 0) {
+    frequencyMonths = [];
+    monthCbs.forEach(cb => {
+      if (cb.checked) frequencyMonths.push(parseInt(cb.value));
+    });
+  }
+  const seasonSelects = document.querySelectorAll('.f-seasonal-select');
+  if (seasonSelects.length > 0) {
+    seasonalWindows = [];
+    seasonSelects.forEach(sel => {
+      const label = sel.value;
+      const match = SEASONS.find(s => s.label === label);
+      if (match) seasonalWindows.push({ ...match });
+    });
+  }
+
+  try {
+    if (editingId) {
+      // Edit existing
+      const action = data.actions.find(a => a.id === editingId);
+      if (action) {
+        action.category = category;
+        action.title = title;
+        action.products = validProducts.length > 0 ? validProducts : undefined;
+        delete action.product; // Remove legacy field
+        action.frequencyType = freqType;
+        action.frequencyLabel = freqLabel;
+        action.notes = notes || undefined;
+        if (frequencyMonths !== null) action.frequencyMonths = frequencyMonths;
+        if (seasonalWindows !== null) action.seasonalWindows = seasonalWindows;
+
+        // Read Override Due Date from form
+        const fOverrideDueInput = $('fOverrideDueInput');
+        if (fOverrideDueInput) {
+          action.overrideDue = fOverrideDueInput.value || undefined;
+        }
+
+        // Read history dates from form
+        const histInputs = document.querySelectorAll('.f-hist-date');
+        const newHistory = [];
+        histInputs.forEach(inp => {
+          if (inp.value) newHistory.push(inp.value);
+        });
+        if (newHistory.length > 0 || editingId) {
+          action.history = [...new Set(newHistory)].sort();
+        }
+
+        // Auto-populate Last Done from newest history date
+        action.lastDone = null;
+        if (action.history && action.history.length > 0) {
+          action.lastDone = action.history[action.history.length - 1];
+        }
+      }
+    } else {
+      // Add new
+      const id = 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      const newAction = {
+        id,
+        category,
+        title,
+        notes: notes || undefined,
+        frequencyType: freqType,
+        frequencyLabel: freqLabel,
+        history: [],
+        lastDone: null
+      };
+      if (validProducts.length > 0) {
+        newAction.products = validProducts;
+      }
+      if (freqType === 'specific-months') {
+        newAction.frequencyMonths = frequencyMonths || [];
+      }
+      if (freqType === 'seasonal-windows') {
+        newAction.seasonalWindows = seasonalWindows || [];
+      }
+
+      // Read Override Due Date from form for new items too
+      const fOverrideDueInput = $('fOverrideDueInput');
+      if (fOverrideDueInput && fOverrideDueInput.value) {
+        newAction.overrideDue = fOverrideDueInput.value;
+      }
+
+      // Read history dates from form for new items
+      const histInputs = document.querySelectorAll('.f-hist-date');
+      const newHistory = [];
+      histInputs.forEach(inp => {
+        if (inp.value) newHistory.push(inp.value);
+      });
+      if (newHistory.length > 0) {
+        newAction.history = [...new Set(newHistory)].sort();
+        // Auto-populate Last Done from newest history date
+        newAction.lastDone = newAction.history[newAction.history.length - 1];
+      }
+
+      data.actions.push(newAction);
+    }
+
+    const ok = await saveToServer();
+    if (ok) {
+      showToast(editingId ? '✓ Updated!' : '✓ Added!');
+      resetFormDirty();
+      hideForm();
+      renderDashboard();
+    } else {
+      showToast('⚠ Save failed');
+    }
+  } catch (e) {
+    showToast('⚠ Error saving');
+  }
+
+  formSave.disabled = false;
+  formSave.textContent = 'Save';
+});
+
+// ─── Reorder Screen ────────────────────────────────────────────
+// --- Reorder Screen ----------------------------------------------
+function openReorderScreen() {
+  renderReorderScreen();
+  reorderOverlay.classList.add('open');
+  reorderModal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeReorderScreen() {
+  reorderOverlay.classList.remove('open');
+  reorderModal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function renderReorderScreen() {
+  if (!data || !data.actions) {
+    reorderBody.innerHTML = '<div class="reorder-empty">No items loaded.</div>';
+    return;
+  }
+
+  // Ensure manualItems exists
+  if (!data.manualItems) data.manualItems = [];
+
+  // Collect all products - include both needed and done
+  const reorderItems = [];
+  for (const a of data.actions) {
+    const prods = getActionProducts(a);
+    for (const p of prods) {
+      if (p.needsReorder) {
+        reorderItems.push({
+          product: p,
+          actionTitle: a.title,
+          category: a.category,
+          done: false
+        });
+      } else if (p._reorderDone) {
+        reorderItems.push({
+          product: p,
+          actionTitle: a.title,
+          category: a.category,
+          done: true
+        });
+      }
+    }
+  }
+  // Add manual items
+  if (data.manualItems) {
+    for (const m of data.manualItems) {
+      if (m.needsReorder) {
+        reorderItems.push({
+          product: m,
+          actionTitle: null,
+          category: null,
+          done: false
+        });
+      } else if (m._reorderDone) {
+        reorderItems.push({
+          product: m,
+          actionTitle: null,
+          category: null,
+          done: true
+        });
+      }
+    }
+  }
+
+  let html = '';
+
+  // --- Add Manual Item Form ---
+  html += '<div class="reorder-manual-add">' +
+    '<input type="text" id="manualItemInput" placeholder="Add a one-time item..." autocomplete="off">' +
+    '<button id="addManualItemBtn">+ Add</button>' +
+  '</div>';
+
+  if (reorderItems.length === 0) {
+    html += '<div class="reorder-empty">✅ No products need to be reordered right now.</div>';
+    reorderBody.innerHTML = html;
+    wireManualAdd();
+    return;
+  }
+
+  for (let i = 0; i < reorderItems.length; i++) {
+    const item = reorderItems[i];
+    const doneClass = item.done ? ' done-item' : '';
+    const toggleClass = item.done ? 'done' : 'need';
+    const toggleLabel = item.done ? '✓ Done' : 'Need';
+    const isManual = item.product._isManual;
+    const itemClass = isManual ? ' reorder-manual-item' : '';
+    let metaText;
+    if (isManual) {
+      metaText = 'One-time item';
+    } else {
+      metaText = escHtml(item.category) + ' — ' + escHtml(item.actionTitle);
+    }
+    html +=
+      '<div class="reorder-item' + doneClass + itemClass + '" data-idx="' + i + '">' +
+        '<div class="reorder-info">' +
+          '<div class="reorder-name">' + escHtml(item.product.name) + '</div>' +
+          '<div class="reorder-meta">' + metaText + '</div>' +
+        '</div>' +
+        '<button class="reorder-toggle ' + toggleClass + '" data-idx="' + i + '">' + toggleLabel + '</button>' +
+      '</div>';
+  }
+
+  // Add Clear Cart button at the bottom if there are any done items
+  let hasDone = false;
+  for (let ri = 0; ri < reorderItems.length; ri++) {
+    if (reorderItems[ri].done) { hasDone = true; break; }
+  }
+  if (hasDone) {
+    html += '<div class="reorder-clear-bar"><button id="clearCartBtn">🗑 Clear Cart (remove done items)</button></div>';
+  }
+  reorderBody.innerHTML = html;
+
+  // Wire up toggle buttons
+  const toggles = reorderBody.querySelectorAll('.reorder-toggle');
+  for (let ti = 0; ti < toggles.length; ti++) {
+    const closure = (function(btn) {
+      btn.addEventListener('click', function() {
+        const idx = parseInt(btn.dataset.idx);
+        const item = reorderItems[idx];
+        item.done = !item.done;
+        if (!item.done) {
+          item.product.needsReorder = true;
+          delete item.product._reorderDone;
+        } else {
+          item.product._reorderDone = true;
+          item.product.needsReorder = false;
+        }
+        renderReorderScreen();
+        renderDashboard();
+      });
+    });
+    closure(toggles[ti]);
+  }
+
+  // Wire up Clear Cart button
+  const clearBtn = document.getElementById('clearCartBtn');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', async function() {
+      for (let ci = 0; ci < reorderItems.length; ci++) {
+        const item = reorderItems[ci];
+        if (item.done) {
+          if (item.product._isManual) {
+            const mIdx = data.manualItems.indexOf(item.product);
+            if (mIdx >= 0) data.manualItems.splice(mIdx, 1);
+          } else {
+            delete item.product._reorderDone;
+          }
+          item.done = false;
+        }
+      }
+      const ok = await saveToServer();
+      if (ok) {
+        renderReorderScreen();
+        renderDashboard();
+        showToast('✓ Cart cleared');
+      } else {
+        showToast('⚠ Save failed');
+      }
+    });
+  }
+
+  wireManualAdd();
+}
+
+function wireManualAdd() {
+  const input = document.getElementById('manualItemInput');
+  const btn = document.getElementById('addManualItemBtn');
+  if (!input || !btn) return;
+
+  // Replace btn to remove old listeners
+  const newBtn = btn.cloneNode(true);
+  btn.parentNode.replaceChild(newBtn, btn);
+
+  // Replace input to remove old listeners
+  const newInput = input.cloneNode(true);
+  input.parentNode.replaceChild(newInput, input);
+
+  // Use the NEW elements in the closure
+  function addManualItem() {
+    const name = newInput.value.trim();
+    if (!name) return;
+    data.manualItems.push({
+      name: name,
+      needsReorder: true,
+      _isManual: true
+    });
+    newInput.value = '';
+    newInput.focus();
+    renderReorderScreen();
+    renderDashboard();
+    saveToServer();
+  }
+
+  newBtn.addEventListener('click', addManualItem);
+  newInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') addManualItem();
+  });
+  setTimeout(function() { newInput.focus(); }, 50);
+}
+
+reorderClose.addEventListener('click', closeReorderScreen);
+reorderOverlay.addEventListener('click', closeReorderScreen);
+// ─── History Modal ──────────────────────────────────────────────
+// History modal refs
+const historyOverlay = $('historyOverlay');
+const historyModal = $('historyModal');
+const historyBody = $('historyBody');
+const historyClose = $('historyClose');
+const historyBtn = $('historyBtn');
+
+function openHistoryScreen() {
+  renderHistoryScreen();
+  historyOverlay.classList.add('open');
+  historyModal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeHistoryScreen() {
+  historyOverlay.classList.remove('open');
+  historyModal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function renderHistoryScreen() {
+  if (!data || !data.actions) {
+    historyBody.innerHTML = '<div class="history-empty">No data loaded.</div>';
+    return;
+  }
+
+  // Collect all history entries: { date, title, category }
+  const allEntries = [];
+  for (const a of data.actions) {
+    if (a.history && a.history.length > 0) {
+      for (const h of a.history) {
+        allEntries.push({ date: h, title: a.title, category: a.category });
+      }
+    }
+  }
+
+  // Sort newest to oldest
+  allEntries.sort((a, b) => b.date.localeCompare(a.date));
+
+  if (allEntries.length === 0) {
+    historyBody.innerHTML = '<div class="history-empty">📭 No maintenance history recorded yet.</div>';
+    return;
+  }
+
+  // Group by day
+  const groups = {};
+  for (const entry of allEntries) {
+    if (!groups[entry.date]) groups[entry.date] = [];
+    groups[entry.date].push(entry);
+  }
+
+  // Sort dates newest first
+  const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+
+  let html = '';
+  for (const dateStr of sortedDates) {
+    const entries = groups[dateStr];
+    html += `<div class="history-day-group">
+      <div class="history-day-label">${fmtDate(dateStr)}</div>`;
+    for (const entry of entries) {
+      html += `<div class="history-entry">
+        <div class="h-dot"></div>
+        <div class="h-info">
+          <div class="h-title">${escHtml(entry.title)}</div>
+          <div class="h-meta">${escHtml(entry.category)}</div>
+        </div>
+      </div>`;
+    }
+    html += '</div>';
+  }
+  historyBody.innerHTML = html;
+}
+
+historyBtn.addEventListener('click', openHistoryScreen);
+historyClose.addEventListener('click', closeHistoryScreen);
+historyOverlay.addEventListener('click', closeHistoryScreen);
+
+// ─── Sorting ─────────────────────────────────────────────────────
+sortOriginal.addEventListener('click', () => {
+  sortMode = 'original';
+  sortOriginal.classList.add('active');
+  sortDueDate.classList.remove('active');
+  renderDashboard();
+});
+
+sortDueDate.addEventListener('click', () => {
+  sortMode = 'dueDate';
+  sortDueDate.classList.add('active');
+  sortOriginal.classList.remove('active');
+  renderDashboard();
+});
+
+// ─── Search ──────────────────────────────────────────────────────
+searchInput.addEventListener('input', () => {
+  searchQuery = searchInput.value.trim();
+  renderDashboard();
+});
+
+// ─── Add button ─────────────────────────────────────────────────
+btnAddItem.addEventListener('click', () => openForm(null));
+
+// ─── API ────────────────────────────────────────────────────────────
+async function loadFromServer() {
+  setOnline(false);
+  statusDot.className = 'status-dot syncing';
+  try {
+    const res = await fetch(`${API}/data`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (json.success && json.data) {
+      data = json.data;
+      // Ensure categories exist
+      if (!data.categories) {
+        data.categories = ['Insect', 'Lawn', 'House', 'Interior'];
+      }
+      // Data migration: rename old frequency types
+      if (data.actions) {
+        for (const a of data.actions) {
+          if (a.frequencyType === 'twice-per-year') {
+            a.frequencyType = 'every-6-months';
+            a.frequencyLabel = 'Every 6 months';
+          }
+          if (a.frequencyType === 'once-per-year') {
+            a.frequencyType = 'every-12-months';
+            a.frequencyLabel = 'Every 12 months';
+          }
+          // Migrate legacy product string -> products array
+          if (a.product && !a.products) {
+            a.products = [{ name: a.product, needsReorder: false }];
+            delete a.product;
+          }
+          // Ensure products is always an array
+          if (!a.products) {
+            a.products = [];
+          }
+        }
+      }
+      // Version bump
+            // Initialize manual items array
+      if (!data.manualItems) {
+        data.manualItems = [];
+      }
+      data.version = 3;
+      setOnline(true);
+      const tres = await fetch(`${BASE}/api/homemaintenance/today`);
+      if (tres.ok) {
+        const tjson = await tres.json();
+        todayStr = tjson.today;
+      }
+      renderDashboard();
+      return true;
+    }
+    throw new Error('Invalid data');
+  } catch (err) {
+    console.error('Load error:', err);
+    setOnline(false);
+    dashboard.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>Connection error. Retrying...</p></div>`;
+    return false;
+  }
+}
+
+async function saveToServer() {
+  statusDot.className = 'status-dot syncing';
+  try {
+    const res = await fetch(`${API}/data`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (json.success) {
+      setOnline(true);
+      return true;
+    }
+    throw new Error('Save failed');
+  } catch (err) {
+    console.error('Save error:', err);
+    setOnline(false);
+    return false;
+  }
+}
+
+// ─── Init ────────────────────────────────────────────────────────────
+async function init() {
+  dashboard.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>Loading schedule...</p></div>`;
+  await loadFromServer();
+  if (!data) {
+    setInterval(async () => {
+      if (!data) await loadFromServer();
+    }, 10000);
+  }
+  // Initialize push notifications after loading
+  initPushNotifications();
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+node_modules/
+.env
+*.log
+.DS_Store
+Thumbs.db
+
+# Build outputs
+dist/
+build/
+out/
+
+# Runtime data
+data.json
+
+# Backups
+*.bak
+
+# Extra assets (not source code)
+Extra_Assets/
+
+# Large binary assets
+*.png
+*.jpg
+*.jpeg
+*.gif
+thumb.png
+lawncare-thumb.png
