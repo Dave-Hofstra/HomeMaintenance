@@ -190,10 +190,11 @@
     padding: 10px 12px;
     background: var(--white);
     border-bottom: 1px solid var(--gray-border);
+    position: relative;
   }
   .search-bar input {
     width: 100%;
-    padding: 10px 14px;
+    padding: 10px 40px 10px 14px;
     border: 1px solid var(--gray-border);
     border-radius: 10px;
     font-size: 15px;
@@ -204,6 +205,7 @@
     appearance: none;
     outline: none;
     transition: border-color 0.2s;
+    box-sizing: border-box;
   }
   .search-bar input:focus {
     border-color: var(--green-mid);
@@ -211,6 +213,30 @@
   }
   .search-bar input::placeholder {
     color: var(--text-secondary);
+  }
+  .search-clear-btn {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 6px;
+    line-height: 1;
+    display: none;
+    z-index: 2;
+    border-radius: 4px;
+    transition: color 0.2s, background 0.2s;
+  }
+  .search-clear-btn:hover {
+    color: var(--text);
+    background: var(--gray-border);
+  }
+  .search-clear-btn.visible {
+    display: block;
   }
 
   /* No results */
@@ -264,11 +290,15 @@
     line-height: 1.3;
   }
   .action-card .card-category {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 2px 10px;
+    border-radius: 10px;
     font-size: 11px;
-    font-weight: 500;
-    color: var(--text-secondary);
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    margin-bottom: 4px;
   }
   .action-card .card-product {
     font-size: 13px;
@@ -869,6 +899,126 @@
     color: var(--text-secondary);
     font-size: 15px;
   }
+
+  /* Product Selector Modal */
+  .product-selector-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    background: rgba(0,0,0,0.4);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s, visibility 0.25s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .product-selector-overlay.open { opacity: 1; visibility: visible; }
+
+  .product-selector-modal {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 151;
+    background: var(--white);
+    border-radius: 20px 20px 0 0;
+    max-height: 75vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: var(--safe-bottom);
+  }
+  .product-selector-modal.open { transform: translateY(0); }
+
+  .product-selector-modal .handle {
+    width: 40px;
+    height: 4px;
+    background: #ccc;
+    border-radius: 2px;
+    margin: 10px auto 4px;
+  }
+  .product-selector-modal .ps-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    padding: 8px 16px 12px;
+    border-bottom: 1px solid var(--gray-border);
+  }
+  .product-selector-modal .ps-header h2 {
+    font-size: 17px;
+    font-weight: 600;
+    flex: 1;
+  }
+  .product-selector-modal .ps-header .close-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: var(--bg-dark);
+    padding: 4px 8px 4px 0;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .product-selector-modal .ps-body { padding: 8px 16px; }
+
+  .product-selector-modal .ps-search {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--gray-border);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--gray-light);
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+    margin-bottom: 8px;
+    transition: border-color 0.2s;
+  }
+  .product-selector-modal .ps-search:focus {
+    border-color: var(--green-mid);
+    background: var(--white);
+  }
+  .product-selector-modal .ps-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--gray-light);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    gap: 10px;
+  }
+  .product-selector-modal .ps-item:active { background: var(--gray-light); }
+  .product-selector-modal .ps-item:last-child { border-bottom: none; }
+  .product-selector-modal .ps-item .ps-check {
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+    color: var(--green-mid);
+  }
+  .product-selector-modal .ps-item .ps-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .product-selector-modal .ps-item.ps-custom {
+    border-top: 1px dashed var(--gray-border);
+    margin-top: 4px;
+    color: var(--green-dark);
+    font-weight: 600;
+  }
+  .product-selector-modal .ps-empty {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
   .reorder-modal .reorder-item {
     display: flex;
     align-items: center;
@@ -1163,6 +1313,7 @@
 
 <div class="search-bar">
   <input type="text" id="searchInput" placeholder="🔍 Search items..." autocomplete="off">
+  <button class="search-clear-btn" id="searchClearBtn" aria-label="Clear search">&times;</button>
 </div>
 
 <div class="dashboard" id="dashboard"></div>
@@ -1280,6 +1431,20 @@
   <div class="history-body" id="historyBody"></div>
 </div>
 
+<!-- Product Selector Modal -->
+<div class="product-selector-overlay" id="psOverlay"></div>
+<div class="product-selector-modal" id="psModal">
+  <div class="handle"></div>
+  <div class="ps-header">
+    <h2>📦 Select Product</h2>
+    <button class="close-btn" id="psClose">✕</button>
+  </div>
+  <div class="ps-body" id="psBody">
+    <input type="text" class="ps-search" id="psSearch" placeholder="🔍 Search existing products..." autocomplete="off">
+    <div id="psList"></div>
+  </div>
+</div>
+
 <script>
 // ─── State ───────────────────────────────────────────────────────────
 let data = null;
@@ -1320,6 +1485,11 @@ const fFrequencyType = $('fFrequencyType');
 const fNotes = $('fNotes');
 const fProductList = $('fProductList');
 const fAddProduct = $('fAddProduct');
+const psOverlay = $('psOverlay');
+const psModal = $('psModal');
+const psClose = $('psClose');
+const psSearch = $('psSearch');
+const psList = $('psList');
 const reorderOverlay = $('reorderOverlay');
 const reorderModal = $('reorderModal');
 const reorderBody = $('reorderBody');
@@ -1660,6 +1830,33 @@ function getCategories() {
   return (data && data.categories) || ['Insect', 'Lawn', 'House', 'Interior'];
 }
 
+function getCategoryColor(cat) {
+  const colorMap = {
+    'Lawn':     { bg: '#e8f5e9', text: '#2e7d32' },
+    'House':    { bg: '#fff3e0', text: '#e65100' },
+    'Insect':   { bg: '#f3e5f5', text: '#7b1fa2' },
+    'Interior': { bg: '#e0f7fa', text: '#00838f' },
+  };
+  if (colorMap[cat]) return colorMap[cat];
+  // Fallback palette for any new categories
+  const fallback = [
+    { bg: '#e3f2fd', text: '#1565c0' },
+    { bg: '#fce4ec', text: '#c62828' },
+    { bg: '#fff8e1', text: '#f57f17' },
+    { bg: '#fbe9e7', text: '#bf360c' },
+    { bg: '#ede7f6', text: '#4527a0' },
+    { bg: '#e8eaf6', text: '#283593' },
+    { bg: '#f1f8e9', text: '#558b2f' },
+    { bg: '#fce4ec', text: '#ad1457' },
+  ];
+  let hash = 0;
+  for (let i = 0; i < cat.length; i++) {
+    hash = ((hash << 5) - hash) + cat.charCodeAt(i);
+    hash |= 0;
+  }
+  return fallback[Math.abs(hash) % fallback.length];
+}
+
 function populateCategorySelect(selectedCat) {
   const cats = getCategories();
   fCategory.innerHTML = '';
@@ -1825,11 +2022,12 @@ function renderDashboard() {
       dueLabel = '—';
     }
 
+    const c = getCategoryColor(a.category);
     html += `
       <div class="action-card ${statusClass}" data-id="${a.id}">
         <div class="card-inner">
           <div class="card-title">${escHtml(a.title)}</div>
-          <div class="card-category">${escHtml(a.category)}</div>
+          <div class="card-category" style="background:${c.bg};color:${c.text}">${escHtml(a.category)}</div>
           ${productHtml}
           <div class="card-meta">
             <span><span class="label">Last:</span> ${lastStr}</span>
@@ -2106,18 +2304,106 @@ function renderProductEditor() {
   });
 }
 
-fAddProduct.addEventListener('click', () => {
-  formProducts.push({ name: '', needsReorder: false });
-  renderProductEditor();
-  markFormDirty();
-  // Scroll to the new product
-  setTimeout(() => {
-    const lastRow = fProductList.lastElementChild;
-    if (lastRow) {
-      const input = lastRow.querySelector('.product-input');
-      if (input) input.focus();
+// ─── Product Selector ──────────────────────────────────────────────
+function showProductSelector() {
+  renderProductSelector('');
+  psOverlay.classList.add('open');
+  psModal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => psSearch.focus(), 350);
+}
+
+function closeProductSelector() {
+  psOverlay.classList.remove('open');
+  psModal.classList.remove('open');
+  document.body.style.overflow = '';
+  psSearch.value = '';
+}
+
+function getAllExistingProducts() {
+  const names = new Set();
+  for (const a of data.actions) {
+    const prods = getActionProducts(a);
+    for (const p of prods) {
+      if (p.name && p.name.trim()) names.add(p.name.trim());
     }
-  }, 100);
+  }
+  return [...names].sort((a, b) => a.localeCompare(b));
+}
+
+function renderProductSelector(query) {
+  psList.innerHTML = '';
+  const allProducts = getAllExistingProducts();
+  const q = (query || '').toLowerCase();
+  const filtered = q ? allProducts.filter(n => n.toLowerCase().includes(q)) : allProducts;
+
+  if (filtered.length === 0 && !q) {
+    psList.innerHTML = '<div class="ps-empty">No products exist yet. Tap "Custom…" to add one.</div>';
+  } else if (filtered.length === 0 && q) {
+    psList.innerHTML = `<div class="ps-empty">No products match "${escHtml(q)}".</div>`;
+  } else {
+    for (const name of filtered) {
+      const item = document.createElement('div');
+      item.className = 'ps-item';
+      item.innerHTML = `<span class="ps-icon">📦</span><span>${escHtml(name)}</span>`;
+      item.addEventListener('click', () => {
+        formProducts.push({ name: name, needsReorder: false });
+        closeProductSelector();
+        renderProductEditor();
+        markFormDirty();
+      });
+      psList.appendChild(item);
+    }
+  }
+
+  // "Custom…" option always shown
+  const customItem = document.createElement('div');
+  customItem.className = 'ps-item ps-custom';
+  customItem.innerHTML = '<span class="ps-icon">✏️</span><span>Custom product…</span>';
+  customItem.addEventListener('click', () => {
+    formProducts.push({ name: '', needsReorder: false });
+    closeProductSelector();
+    renderProductEditor();
+    markFormDirty();
+    // Focus the new product input
+    setTimeout(() => {
+      const lastRow = fProductList.lastElementChild;
+      if (lastRow) {
+        const input = lastRow.querySelector('.product-input');
+        if (input) input.focus();
+      }
+    }, 100);
+  });
+  psList.appendChild(customItem);
+}
+
+fAddProduct.addEventListener('click', showProductSelector);
+
+psOverlay.addEventListener('click', closeProductSelector);
+psClose.addEventListener('click', closeProductSelector);
+
+psSearch.addEventListener('input', () => {
+  renderProductSelector(psSearch.value);
+});
+
+psSearch.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    const val = psSearch.value.trim();
+    if (val) {
+      // Pressing Enter on a search term adds it as a custom product
+      formProducts.push({ name: val, needsReorder: false });
+      closeProductSelector();
+      renderProductEditor();
+      markFormDirty();
+      setTimeout(() => {
+        const lastRow = fProductList.lastElementChild;
+        if (lastRow) {
+          const input = lastRow.querySelector('.product-input');
+          if (input) input.focus();
+        }
+      }, 100);
+    }
+  }
 });
 
 // ─── Form (Add / Edit) ─────────────────────────────────────────
@@ -2965,6 +3251,15 @@ sortDueDate.addEventListener('click', () => {
 // ─── Search ──────────────────────────────────────────────────────
 searchInput.addEventListener('input', () => {
   searchQuery = searchInput.value.trim();
+  searchClearBtn.classList.toggle('visible', searchInput.value.length > 0);
+  renderDashboard();
+});
+
+searchClearBtn.addEventListener('click', () => {
+  searchInput.value = '';
+  searchQuery = '';
+  searchClearBtn.classList.remove('visible');
+  searchInput.focus();
   renderDashboard();
 });
 
