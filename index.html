@@ -1662,6 +1662,28 @@ function toDateStr(d) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
+// Add months while keeping the day-of-month, clamped to the last valid day of
+// the target month. Plain setMonth() overflows instead of clamping
+// (Jan 31 + 1mo -> Mar 3, Aug 31 + 3mo -> Dec 1).
+function addMonthsClamped(date, n) {
+  const day = date.getDate();
+  const target = new Date(date.getFullYear(), date.getMonth() + n, 1);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(day, lastDay));
+  return target;
+}
+
+// Month intervals for the fixed-frequency types
+const MONTH_INTERVALS = {
+  'every-month': 1,
+  'every-2-months': 2,
+  'every-3-months': 3,
+  'every-4-months': 4,
+  'every-6-months': 6,
+  'every-12-months': 12,
+  'every-2-years': 24
+};
+
 // ─── Due date calculation ──────────────────────────────────────────
 function calcNextDue(action) {
   // Manual override takes precedence over calculated date
@@ -1706,41 +1728,14 @@ function calcNextDue(action) {
   const last = parseDate(action.lastDone);
 
   switch (action.frequencyType) {
-    case 'every-month': {
-      const d = new Date(last);
-      d.setMonth(d.getMonth() + 1);
-      return toDateStr(d);
-    }
-    case 'every-2-months': {
-      const d = new Date(last);
-      d.setMonth(d.getMonth() + 2);
-      return toDateStr(d);
-    }
-    case 'every-3-months': {
-      const d = new Date(last);
-      d.setMonth(d.getMonth() + 3);
-      return toDateStr(d);
-    }
-    case 'every-4-months': {
-      const d = new Date(last);
-      d.setMonth(d.getMonth() + 4);
-      return toDateStr(d);
-    }
-    case 'every-6-months': {
-      const d = new Date(last);
-      d.setMonth(d.getMonth() + 6);
-      return toDateStr(d);
-    }
-    case 'every-12-months': {
-      const d = new Date(last);
-      d.setMonth(d.getMonth() + 12);
-      return toDateStr(d);
-    }
-    case 'every-2-years': {
-      const d = new Date(last);
-      d.setMonth(d.getMonth() + 24);
-      return toDateStr(d);
-    }
+    case 'every-month':
+    case 'every-2-months':
+    case 'every-3-months':
+    case 'every-4-months':
+    case 'every-6-months':
+    case 'every-12-months':
+    case 'every-2-years':
+      return toDateStr(addMonthsClamped(last, MONTH_INTERVALS[action.frequencyType]));
     case 'specific-months': {
       const months = action.frequencyMonths || [];
       if (!months.length) return null;
@@ -2038,7 +2033,7 @@ function renderDashboard() {
       </div>`;
   }
   // Add version stamp at bottom
-  html += `<div style="text-align:right;padding:16px 4px 8px;font-size:11px;color:var(--text-secondary)" id="versionStamp">v. 07/12/26 @ 07:47 PM Docker</div>`;
+  html += `<div style="text-align:right;padding:16px 4px 8px;font-size:11px;color:var(--text-secondary)" id="versionStamp">v. 10/18/26 @ 12:21 PM EST Docker</div>`;
 
   dashboard.innerHTML = html;
 
